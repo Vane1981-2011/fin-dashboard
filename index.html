@@ -1916,6 +1916,11 @@ table.data td.is-focus { color: #f1f6ff; }
 .balance-check + .balance-check { margin-top: 6px; }
 
 
+/* 刀号小徽标：卡片编号改为「本页顺序」，刀号单独标注，避免误读为错乱 */
+.knife-tag { margin-left: 8px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 500;
+  color: var(--dim); border: 1px solid var(--border); background: rgba(255,255,255,0.03); vertical-align: 2px; }
+
+
 </style>
 </head>
 <body>
@@ -2021,11 +2026,11 @@ table.data td.is-focus { color: #f1f6ff; }
     { no: 3, name: '结构三因素分析', group: 'profit', signal: '收入忽高忽低', desc: '把收入变化拆成单价×销量×结构，各贡献多少。', tab: 'income', anchor: 'knife-3', coverage: 'partial' },
     { no: 11, name: '费用重大性佐证', group: 'profit', signal: '毛利正、净利负', desc: '先在费用里锁定最大异常项。', tab: 'income', anchor: 'knife-11', coverage: 'full' },
     { no: 4, name: '性价比分析', group: 'profit', signal: '钱花得值不值', desc: '每元费用带来多少收入，和竞品横向对比。', tab: 'diagnose', anchor: 'knife-4', coverage: 'full' },
-    { no: 6, name: '成本费用精细化', group: 'profit', signal: '某项费用占比大', desc: '落到具体产品、工序、人，找业务抓手。', tab: 'income', anchor: 'knife-11', coverage: 'partial' },
+    { no: 6, name: '成本费用精细化', group: 'profit', signal: '某项费用占比大', desc: '落到具体产品、工序、人，找业务抓手。当前并入 ⑪ 只做到科目级；产品/工序级需成本明细（料/工/费），三表数据不足。', tab: 'income', anchor: 'knife-11', coverage: 'partial', aliasOf: 11 },
     { no: 13, name: '研发投入套包', group: 'profit', signal: '研发是不是烧钱', desc: '六步看研发能不能持续、转化效率如何。', tab: 'income', anchor: 'knife-13', coverage: 'partial' },
     { no: 18, name: '勾稽倒挤', group: 'cash', signal: '分析现金流必做', desc: '净利润→经营现金流，倒挤出差异、定位钱去哪了。', tab: 'cashflow', anchor: 'knife-18', coverage: 'full' },
     { no: 2, name: '两金敏感性分析', group: 'cash', signal: '利润高、现金流低', desc: '应收存货占用多少资金，加速周转能释放多少。', tab: 'cashflow', anchor: 'sensCard', coverage: 'full' },
-    { no: 12, name: '间接法现金流计算', group: 'cash', signal: '没利润却有现金流', desc: '倒过来拆现金流从哪来，看是否可持续。', tab: 'cashflow', anchor: 'knife-18', coverage: 'full' },
+    { no: 12, name: '间接法现金流计算', group: 'cash', signal: '没利润却有现金流', desc: '倒过来拆现金流从哪来，看是否可持续（与 ⑱ 勾稽倒挤同一实现）。', tab: 'cashflow', anchor: 'knife-18', coverage: 'full', aliasOf: 18 },
     { no: 14, name: '现金流周转套包', group: 'cash', signal: '有周转危机迹象', desc: '四步查真危机还是假警报、扩张期是否正常。', tab: 'diagnose', anchor: 'knife-14', coverage: 'full' },
     { no: 9, name: '7 指标排雷', group: 'cash', signal: '担心暴雷', desc: '七项指标联动，同时恶化才报警，单项差不多不算。', tab: 'cashflow', anchor: 'knife-9', coverage: 'full' },
     { no: 15, name: '市场地位佐证', group: 'cash', signal: '周转率明显高', desc: '用销量、市占率向老板佐证“产品卖得好”。', tab: 'cashflow', anchor: 'knife-15', coverage: 'partial' },
@@ -5771,7 +5776,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
   function card(o) {
     return `<section class="card ${o.span || ''} ${o.cls || ''}" ${o.id ? `id="${o.id}"` : ''}${o.ariaLabel ? ` aria-label="${esc(o.ariaLabel)}"` : ''}>
       <header class="card-head">
-        <h2>${o.no ? `<span class="no">${o.no}</span>` : ''}${o.title}</h2>
+        <h2>${o.no ? `<span class="no">${o.no}</span>` : ''}${o.knife ? `<span class="knife-tag" title="18 把刀中的第 ${o.knife} 把">刀${o.knife}</span>` : ''}${o.title}</h2>
         ${o.badge ? `<span class="badge ${o.badgeCls || ''}">${o.badge}</span>` : ''}
         ${o.headExtra || ''}
         ${o.actions ? `<div class="card-actions">${o.actions}</div>` : ''}
@@ -5917,7 +5922,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       ${kpiGrid(kpis)}
       <div class="grid">
         ${card({
-          no: '①', id: 'knife-1', cls: 'ov-four', title: '四看法体检', badge: '看资产 · 看收入 · 看利润 · 看现金流',
+          no: '①', knife: 1, id: 'knife-1', cls: 'ov-four', title: '四看法体检', badge: '看资产 · 看收入 · 看利润 · 看现金流',
           actions: '<button type="button" class="link-btn" data-action="knives">18 把刀地图 →</button>',
           body: `<div class="four-grid">${fourCards}</div>`,
           notes: [{
@@ -6363,7 +6368,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       ${kpiGrid(kpis, 'kpi-4')}
       <div class="grid">
         ${card({
-          no: '⑰', id: 'knife-17', span: 'span-5', title: '利润表百分比结构', badge: '图表',
+          no: '①', knife: 17, id: 'knife-17', span: 'span-5', title: '利润表百分比结构', badge: '图表',
           sub: `列示 ${esc(m.label)}（${esc(m.year)}） vs ${esc(prevLabel)}（${esc(prevYear || '—')}）；每行 ÷ 营业收入 = 占收入比重。单位：${unit}。`,
           body: tableHtml,
           notes: [{ text: `每行 ÷ 营业收入 = 占收入比重。看成本费用怎么一步步吃掉收入：毛利率 ${pct(m.grossMargin)}，营业利润率 ${pct(m.opProfit / (m.revenue || 1))}，净利率 ${pct(m.netMargin)}。` }]
@@ -6382,7 +6387,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       </div>
       <div class="grid stretch">
         ${card({
-          no: '③', id: 'knife-3', span: 'span-4', title: '分板块收入增长贡献', badge: '绝对金额',
+          no: '②', knife: 3, id: 'knife-3', span: 'span-4', title: '分板块收入增长贡献', badge: '绝对金额',
           body: segRows.length ? chartHost('segGrowth', 'chart-bar', '分板块收入增长贡献') : emptyBlock('未提供分板块收入数据'),
           notes: [
             { text: growthNote },
@@ -6402,7 +6407,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       </div>
       <div class="grid">
         ${card({
-          no: '⑪', id: 'knife-11', span: 'span-7', title: '费用重大性佐证', badge: '⑥ 成本费用精细化',
+          no: '③', knife: 11, id: 'knife-11', span: 'span-7', title: '费用重大性佐证', badge: '⑥ 成本费用精细化',
           sub: '重大性规则：占收入 ≥3%、同比 ≥20% 或占比变动 ≥1pp。先把科目级的异常项锁定，再往下找产品/工序/人。',
           body: `${expTable}<div class="point-chips">
             <span class="point-chip">成本费用率 <b>${pct(expDetail.costExpenseRatio)}</b></span>
@@ -6415,7 +6420,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
           ]
         })}
         ${card({
-          no: '⑬', id: 'knife-13', span: 'span-5', title: '研发投入套包', badge: '六步核查',
+          no: '④', knife: 13, id: 'knife-13', span: 'span-5', title: '研发投入套包', badge: '六步核查',
           sub: '不只看研发费用多少，还要看投入强度、增速、费用结构、毛利与现金能否支撑，以及转化效率。',
           body: rndChecks,
           notes: [{ text: rnd.verdict }]
@@ -6506,7 +6511,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
     </div>`;
 
     const html = card({
-      id: 'sensCard', span: 'span-6', title: '两金敏感性分析', badge: '加速周转释放资金', no: '②',
+      id: 'sensCard', span: 'span-6', title: '两金敏感性分析', badge: '加速周转释放资金', no: '①', knife: 2,
       sub: `基准余额取 ${esc(m.label)} 期末数；释放资金 = 基准余额 × 加速比例（一次性占用减少，不等于利润）。单位：${unitLabel()}。`,
       body: `${table}${controls}<div class="sens-dynamic" id="sensDynamic">${sensSummaryHtml(ctx, rate)}</div>${chartHost('sensChart', 'chart-bar', '两金加速周转释放资金')}
         <p class="card-note">公式：释放资金 = 基准余额 × 加速比例。两金合计 <b>${money(m.twoFunds, { digits: 0 })}</b> ${unitLabel()}，周转加速 <b>${rate}%</b> 可释放 <b>${money(sensFor(m, rate).total, { digits: 1 })}</b> ${unitLabel()}（约当前现金的 ${pct(sensFor(m, rate).pctOfCash)}）；加速 20% 释放 ${money(sensFor(m, 20).total, { digits: 1 })} ${unitLabel()}。</p>
@@ -6545,7 +6550,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
 
     const tone = s.worseCount === 0 ? '' : s.worseCount >= 7 ? 'danger' : 'warn';
     const html = card({
-      no: '⑨', id: 'knife-9', span: 'span-12', title: '七指标联动排雷', badge: '小安原创 · 资金链体检',
+      no: '②', knife: 9, id: 'knife-9', span: 'span-12', title: '七指标联动排雷', badge: '小安原创 · 资金链体检',
       actions: `${filterSeg}<span class="badge ${s.worseCount ? 'warm' : 'green'}"><span class="seven-count">${s.worseCount}</span> 项恶化</span>`,
       body: `<div class="table-wrap"><table class="data seven-table">
           <thead><tr><th>指标</th><th class="num">本期值 / 结论</th><th>是否恶化</th></tr></thead>
@@ -6611,7 +6616,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       <div id="marketResult">${marketResultHtml(ctx.m)}</div>
     </div>`;
     return card({
-      no: '⑮', id: 'knife-15', span: 'span-12', title: '市场地位佐证', badge: '销量 / 市占率',
+      no: '④', knife: 15, id: 'knife-15', span: 'span-12', title: '市场地位佐证', badge: '销量 / 市占率',
       sub: '用收入、销量份额回答“产品到底卖得好不好”。行业数据由你填写，避免用演示值伪装真实份额。',
       body,
       notes: [{ text: '市场地位不是财报科目，必须补行业总收入 / 销量外部数据；本卡只做计算与判断，不改变已上传的报表。', subtle: true }]
@@ -6679,7 +6684,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
         <td class="text-muted">${esc(r.note)}</td>
       </tr>`).join('');
       bridgeCard = card({
-        no: '⑱', id: 'knife-18', span: 'span-12', title: '勾稽倒挤', badge: '⑫ 间接法现金流',
+        no: '③', knife: 18, id: 'knife-18', span: 'span-12', title: '勾稽倒挤', badge: '⑫ 间接法现金流',
         sub: '净利润 → 经营现金流：先看利润，再倒挤应收、存货、应付与折旧摊销，钱去哪了一眼看清。',
         body: `<div class="bridge-layout">
           <div>${chartHost('cashBridge', 'chart-waterfall', '净利润到经营现金流勾稽瀑布图')}</div>
@@ -6866,12 +6871,12 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       <div class="intro-banner">${intro}</div>
       <div class="grid">
         ${card({
-          no: '⑯', id: 'knife-16', span: 'span-6', title: 'ROE 杜邦拆解', badge: '三层树状图',
+          no: '①', knife: 16, id: 'knife-16', span: 'span-6', title: 'ROE 杜邦拆解', badge: '三层树状图',
           body: dupontTreeHtml(ctx),
           notes: [{ text: d.note }]
         })}
         ${card({
-          no: '⑧', id: 'knife-8', span: 'span-6', title: '四象限定位', badge: '经营现金流 × 净利润',
+          no: '②', knife: 8, id: 'knife-8', span: 'span-6', title: '四象限定位', badge: '经营现金流 × 净利润',
           body: `<div class="point-chips">
               <span class="point-chip">经营现金流 <b>${money(m.cfOp, { digits: 1 })}</b> ${unit}</span>
               <span class="point-chip">净利润 <b>${money(m.netProfit, { digits: 1 })}</b> ${unit}</span>
@@ -6883,7 +6888,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       </div>
       <div class="grid stretch">
         ${card({
-          no: '⑭', id: 'knife-14', span: 'span-6', title: '营运周转效率 · 现金周期瀑布', badge: '周转天数',
+          no: '③', knife: 14, id: 'knife-14', span: 'span-6', title: '营运周转效率 · 现金周期瀑布', badge: '周转天数',
           sub: `按期期末余额计算：存货 ÷ 营业成本 × 365、应收 ÷ 营业收入 × 365、应付 ÷ 营业成本 × 365。`,
           body: cycleItems ? `<div class="cycle-metrics">
               <div class="cycle-metric ${m.inventoryDays > bench.inventoryDays ? 'warn' : ''}"><span class="v">${days(m.inventoryDays)}</span>存货周转 <span class="b">行业 ${bench.inventoryDays} 天</span></div>
@@ -6904,7 +6909,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
           ] : []
         })}
         ${card({
-          no: '④', id: 'knife-4', span: 'span-6', title: '期间费用性价比', badge: '本公司 vs 行业平均',
+          no: '④', knife: 4, id: 'knife-4', span: 'span-6', title: '期间费用性价比', badge: '本公司 vs 行业平均',
           sub: `期间费用 = 销售 + 管理 + 研发 + 财务费用；行业为模板内置示例基准。`,
           body: `<div class="point-chips" style="margin-bottom:7px">
               <span class="point-chip">每元费用带来收入 <b>${FD.formatRatio(revenuePerExpense, 1)} 元</b></span>
@@ -6920,7 +6925,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       </div>
       <div class="grid stretch">
         ${card({
-          no: '⑦', id: 'knife-7', span: 'span-6', title: '烧钱分析', badge: '现金安全垫',
+          no: '⑤', knife: 7, id: 'knife-7', span: 'span-6', title: '烧钱分析', badge: '现金安全垫',
           sub: '四个问题：烧谁的钱、够不够烧、值不值、跑赢大盘没有。当前期间数据自动判断是否处于烧钱状态。',
           body: `<div class="point-chips">
               <span class="point-chip">自由现金流 <b>${signedMoney(burn.fcf, { digits: 1 })} ${unit}</b></span>
@@ -6930,7 +6935,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
           notes: [{ text: burn.verdict }]
         })}
         ${card({
-          no: '⑤', id: 'knife-5', span: 'span-6', title: '投资三件套', badge: '大额扩产投资',
+          no: '⑥', knife: 5, id: 'knife-5', span: 'span-6', title: '投资三件套', badge: '大额扩产投资',
           sub: '用投资规模、经营现金覆盖、自由现金流与投资强度先做现金校验；NPV / IRR / 回收期需项目级增量现金流。',
           body: checkRows(inv.checks),
           notes: [{ text: inv.verdict }]
@@ -8737,7 +8742,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
           ${list.map((k) => `<button type="button" class="knife-card" data-action="knife" data-knife="${k.no}" aria-label="查看第 ${k.no} 把刀：${esc(k.name)}">
             <span class="knife-no" aria-hidden="true">${k.no}</span>
             <span class="knife-body">
-              <span class="knife-top"><b>${esc(k.name)}</b>${k.coverage === 'partial'
+              <span class="knife-top"><b>${esc(k.name)}</b>${k.aliasOf ? `<span class="badge">并入 ${String.fromCharCode(0x245F + k.aliasOf)}</span>` : ''}${k.coverage === 'partial'
                 ? '<span class="badge warm">部分数据</span>'
                 : '<span class="badge green">已接入</span>'}</span>
               <span class="knife-signal">${esc(k.signal)}</span>
