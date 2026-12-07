@@ -1909,6 +1909,13 @@ table.data td.is-focus { color: #f1f6ff; }
 .ops-table tbody tr:last-child td { border-bottom: 0; }
 
 
+/* 行业对标行：与试算平衡同构，但语义是「对比基准」 */
+.balance-check .gap-tag { margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10px; }
+.balance-check .gap-tag.bad { color: #fecaca; background: rgba(248, 113, 113, 0.14); }
+.balance-check .gap-tag.ok { color: #bbf7d0; background: rgba(52, 211, 153, 0.14); }
+.balance-check + .balance-check { margin-top: 6px; }
+
+
 </style>
 </head>
 <body>
@@ -3105,6 +3112,16 @@ table.data td.is-focus { color: #f1f6ff; }
   }
 
   /* ---------------- 数据校验 ---------------- */
+  /* 资产负债表高亮规则（纯函数，便于机械判据）：
+   * - 对比模式：两列都高亮；
+   * - 其他：高亮跟随全局期间（side === period）。
+   * 之所以抽出来：此前高亮由表内独立按钮控制，与顶部期间切换各管一半，
+   * 会出现「KPI 显示上期、表格高亮本期」的自相矛盾。 */
+  function balanceFocus(side, period, mode) {
+    if (mode === 'mode') return true;
+    return side === period;
+  }
+
   function validateDataset(ds) {
     const issues = [];
     const add = (level, sheet, message) => issues.push({ level, sheet, message });
@@ -3248,7 +3265,7 @@ table.data td.is-focus { color: #f1f6ff; }
     historySeries, twoFundsSeries,
     comparisonIncome, buildExpenseDetail, buildRndReview, buildCashBridge,
     buildBurnReview, buildInvestmentReview, buildCashCycleChecks, computeMarketShare,
-    validateDataset
+    validateDataset, balanceFocus
   };
 });
 
@@ -5935,9 +5952,9 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
      ② 资产负债表指标
      ========================================================= */
   function balanceCell(value, other, side, mode, extraClass) {
-    const focus = side === 'current'
-      ? (mode === 'current' || mode === 'mode')
-      : (mode === 'prior' || mode === 'mode');
+    /* 高亮跟随**全局期间**（顶部切换），不再由表内按钮单独控制——两套控件各管一半会造成
+     * 「KPI 是上期、表格高亮本期」这种自相矛盾。只有「对比」模式才同时高亮两列。 */
+    const focus = FD.balanceFocus(side, state.period, mode);
     const cls = ['num', extraClass || '', focus ? 'is-focus' : ''].filter(Boolean).join(' ');
     if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) {
       return `<td class="${cls} muted">—</td>`;
@@ -6007,11 +6024,18 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
 
     const balanced = Math.abs(m.totalAssets - (m.liabilities + m.equity)) <= Math.max(0.5, Math.abs(m.totalAssets) * 0.001);
     const checkLine = `<div class="balance-check ${balanced ? '' : 'bad'}"><span class="tick">${balanced ? '✓' : '!'}</span>试算平衡：资产总计 ${money(m.totalAssets, { digits: 0 })} = 负债合计 ${money(m.liabilities, { digits: 0 })} + 所有者权益 ${money(m.equity, { digits: 0 })} ${unit}</div>`;
+    /* 行业对标行：顶部切换「对标行业」时，本页必须有可见差异，否则这个选择器在资产负债表页
+     * 就是纯占位控件（原先 bench 被解构却从未使用）。 */
+    const debtGap = (m.debtRatio !== null && bench && Number.isFinite(bench.debtRatio)) ? (m.debtRatio * 100 - bench.debtRatio) : null;
+    const tfGap = (m.twoFundsRatio !== null && bench && Number.isFinite(bench.twoFunds)) ? (m.twoFundsRatio * 100 - bench.twoFunds) : null;
+    const gapTag = (v) => v === null ? '' : `<span class="gap-tag ${v > 0 ? 'bad' : 'ok'}">${v > 0 ? '高于' : '低于'}基准 ${Math.abs(v).toFixed(1)}pp</span>`;
+    const benchLine = (bench && bench.label)
+      ? `<div class="balance-check"><span class="tick">◎</span>行业参考（${esc(bench.label)}）：资产负债率 ${bench.debtRatio}% ${gapTag(debtGap)} · 两金占比 ${bench.twoFunds}% ${gapTag(tfGap)}</div>`
+      : '';
 
-    const modeToggle = `<div class="seg small" role="group" aria-label="表格显示模式">
-      <button type="button" class="seg-btn ${state.bsMode === 'current' ? 'is-active' : ''}" data-action="bs-mode" data-mode="current" aria-pressed="${state.bsMode === 'current'}">本期</button>
-      <button type="button" class="seg-btn ${state.bsMode === 'prior' ? 'is-active' : ''}" data-action="bs-mode" data-mode="prior" aria-pressed="${state.bsMode === 'prior'}">上期</button>
-      <button type="button" class="seg-btn ${state.bsMode === 'mode' ? 'is-active' : ''}" data-action="bs-mode" data-mode="mode" aria-pressed="${state.bsMode === 'mode'}">模式</button>
+    /* 期间由顶部切换器统一控制，这里只保留一个「同比对比」开关（原「本期/上期」与顶部重复，已去掉） */
+    const modeToggle = `<div class="seg small" role="group" aria-label="同比对比">
+      <button type="button" class="seg-btn ${state.bsMode === 'mode' ? 'is-active' : ''}" data-action="bs-compare" aria-pressed="${state.bsMode === 'mode'}">同比对比</button>
     </div>`;
 
     const assetMix = FD.buildAssetMix(m);
@@ -6115,7 +6139,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
         ${card({
           span: 'span-6', title: '资产负债表', headExtra: modeToggle,
           sub: `列示 ${esc(dataset.basis.currentYear || '本期')}（本期） vs ${esc(dataset.basis.priorYear || '上期')}（上期）；当前高亮 ${esc(m.label)}。单位：${unit}。`,
-          body: `${checkLine}${balanceTableHtml(ctx)}`,
+          body: `${checkLine}${benchLine}${balanceTableHtml(ctx)}`,
           notes: [{ text: '资产负债表按「资产 = 负债 + 所有者权益」校验；模式为双期对照并在本期列标注相对上期的变动率。点击总资产 / 负债合计等 KPI 可下钻。' }]
         })}
         ${card({
@@ -9161,8 +9185,8 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       case 'toggle-seven':
         toggleSeven(el);
         return true;
-      case 'bs-mode':
-        state.bsMode = el.dataset.mode;
+      case 'bs-compare':
+        state.bsMode = state.bsMode === 'mode' ? 'current' : 'mode';
         savePersisted();
         renderView();
         return true;
