@@ -2026,7 +2026,7 @@ table.data td.is-focus { color: #f1f6ff; }
     { no: 3, name: '结构三因素分析', group: 'profit', signal: '收入忽高忽低', desc: '把收入变化拆成单价×销量×结构，各贡献多少。', tab: 'income', anchor: 'knife-3', coverage: 'partial' },
     { no: 11, name: '费用重大性佐证', group: 'profit', signal: '毛利正、净利负', desc: '先在费用里锁定最大异常项。', tab: 'income', anchor: 'knife-11', coverage: 'full' },
     { no: 4, name: '性价比分析', group: 'profit', signal: '钱花得值不值', desc: '每元费用带来多少收入，和竞品横向对比。', tab: 'diagnose', anchor: 'knife-4', coverage: 'full' },
-    { no: 6, name: '成本费用精细化', group: 'profit', signal: '某项费用占比大', desc: '落到具体产品、工序、人，找业务抓手。当前并入 ⑪ 只做到科目级；产品/工序级需成本明细（料/工/费），三表数据不足。', tab: 'income', anchor: 'knife-11', coverage: 'partial', aliasOf: 11 },
+    { no: 6, name: '成本费用精细化', group: 'profit', signal: '某项费用占比大', desc: '落到具体产品、工序、人。本看板只有三表科目级数据——已做到科目级异常锁定，产品/工序级需料工费明细，故单列为数据缺口卡，不拿费用率冒充单位成本。', tab: 'income', anchor: 'knife-6', coverage: 'gap' },
     { no: 13, name: '研发投入套包', group: 'profit', signal: '研发是不是烧钱', desc: '六步看研发能不能持续、转化效率如何。', tab: 'income', anchor: 'knife-13', coverage: 'partial' },
     { no: 18, name: '勾稽倒挤', group: 'cash', signal: '分析现金流必做', desc: '净利润→经营现金流，倒挤出差异、定位钱去哪了。', tab: 'cashflow', anchor: 'knife-18', coverage: 'full' },
     { no: 2, name: '两金敏感性分析', group: 'cash', signal: '利润高、现金流低', desc: '应收存货占用多少资金，加速周转能释放多少。', tab: 'cashflow', anchor: 'sensCard', coverage: 'full' },
@@ -6407,7 +6407,7 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
       </div>
       <div class="grid">
         ${card({
-          no: '③', knife: 11, id: 'knife-11', span: 'span-7', title: '费用重大性佐证', badge: '⑥ 成本费用精细化',
+          no: '③', knife: 11, id: 'knife-11', span: 'span-7', title: '费用重大性佐证', badge: '科目级锁定',
           sub: '重大性规则：占收入 ≥3%、同比 ≥20% 或占比变动 ≥1pp。先把科目级的异常项锁定，再往下找产品/工序/人。',
           body: `${expTable}<div class="point-chips">
             <span class="point-chip">成本费用率 <b>${pct(expDetail.costExpenseRatio)}</b></span>
@@ -6424,6 +6424,31 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
           sub: '不只看研发费用多少，还要看投入强度、增速、费用结构、毛利与现金能否支撑，以及转化效率。',
           body: rndChecks,
           notes: [{ text: rnd.verdict }]
+        })}
+        ${card({
+          no: '⑤', knife: 6, id: 'knife-6', span: 'span-12', title: '成本费用精细化（数据缺口）', badge: '待补数据', badgeCls: 'warm',
+          sub: '这一把刀要「落到产品、工序、人」。本看板只有三表科目级数据，所以只做到科目级（见 ③），不拿费用率冒充单位成本。',
+          body: `<div class="point-chips">
+              <span class="point-chip">已做到 <b>科目级异常锁定</b></span>
+              <span class="point-chip">缺 <b>直接材料 / 直接人工 / 制造费用分摊</b></span>
+              <span class="point-chip">缺 <b>产品 / 工序 / 人 维度</b></span>
+              <span class="point-chip">缺 <b>单位成本与边际贡献</b></span>
+            </div>
+            <div class="table-wrap" style="margin-top:10px">
+              <table class="ops-table">
+                <thead><tr><th>补齐后能回答</th><th>需要的数据</th><th>来源</th></tr></thead>
+                <tbody>
+                  <tr><td>哪个产品在亏钱</td><td>产品级收入、直接材料/人工</td><td>工作台「成本会计」品种法</td></tr>
+                  <tr><td>哪道工序在拖后腿</td><td>工序投入产出、各层转换率</td><td>MES / 工序台账</td></tr>
+                  <tr><td>制造费用分摊是否合理</td><td>分摊动因（机器工时/人工工时）</td><td>工作台「成本会计」</td></tr>
+                  <tr><td>人效是高是低</td><td>人数、产值</td><td>HR / 生产报表</td></tr>
+                </tbody>
+              </table>
+            </div>`,
+          notes: [
+            { text: '补齐路径：① 在工作台「成本会计」按品种法录入产品级料工费与机器工时，导出数据包；② 或在本看板录入模板中补「成本明细」工作表。补齐后本卡可下钻到产品单位成本与亏损产品识别。' },
+            { text: '本卡不提供替代值：不用费用率替代单位成本、不用收入替代产值、不用工时替代设备小时。', subtle: true }
+          ]
         })}
       </div>`;
     return { html, charts };
@@ -8742,9 +8767,11 @@ ${descs.map((d, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openx
           ${list.map((k) => `<button type="button" class="knife-card" data-action="knife" data-knife="${k.no}" aria-label="查看第 ${k.no} 把刀：${esc(k.name)}">
             <span class="knife-no" aria-hidden="true">${k.no}</span>
             <span class="knife-body">
-              <span class="knife-top"><b>${esc(k.name)}</b>${k.aliasOf ? `<span class="badge">并入 ${String.fromCharCode(0x245F + k.aliasOf)}</span>` : ''}${k.coverage === 'partial'
-                ? '<span class="badge warm">部分数据</span>'
-                : '<span class="badge green">已接入</span>'}</span>
+              <span class="knife-top"><b>${esc(k.name)}</b>${k.aliasOf ? `<span class="badge">并入 ${String.fromCharCode(0x245F + k.aliasOf)}</span>` : ''}${k.coverage === 'gap'
+                ? '<span class="badge">数据缺口</span>'
+                : k.coverage === 'partial'
+                  ? '<span class="badge warm">部分数据</span>'
+                  : '<span class="badge green">已接入</span>'}</span>
               <span class="knife-signal">${esc(k.signal)}</span>
               <span class="knife-desc">${esc(k.desc)}</span>
             </span>
